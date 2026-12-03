@@ -31,7 +31,7 @@ Natural-language requests can select the same modes. Automatic skill selection g
 
 - For `start` or the beginning of `run`, read [start.md](references/start.md).
 - When the implementation is verified, read [finish.md](references/finish.md). Its first part closes the feature locally; its second part publishes and runs only with publication authorization.
-- Use the available `orca-cli` skill for the session's executable and current command guide. Create, reveal, and remove worktrees through Orca, so its sidebar stays consistent. Keep ownership in the current agent unless the user requests a handoff.
+- Use the `orca-cli` skill for the session's executable and current command guide when it is available. Without it, find the `orca` executable on `PATH` and read `orca --help` and `orca worktree --help` before the first command. If Orca is not available at all, say so and stop instead of creating plain Git worktrees. Create, reveal, and remove worktrees through Orca, so its sidebar stays consistent. Keep ownership in the current agent unless the user requests a handoff.
 - Name every branch this flow creates `feature/<name>`, where `<name>` is a short kebab-case name, for example `feature/report-export`. This applies to large corrections too. Never use `feat/`, `fix/`, or Orca's default `Username/<name>`.
 - Use `feat: {text}` for feature commits and `fix: {text}` for corrections, including merge commits. Describe the completed change in English by default, for example `feat: added report export`. If the project's applicable `AGENTS.md` specifies a commit-message language, use that language instead.
 
