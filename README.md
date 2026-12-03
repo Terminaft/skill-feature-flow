@@ -31,7 +31,7 @@
 ### Codex
 
 ```sh
-git clone <url-репозитория> ~/Projects/Skills/feature-flow
+git clone https://github.com/Terminaft/skill-feature-flow.git ~/Projects/Skills/feature-flow
 ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature-flow
 ```
 
@@ -40,7 +40,7 @@ ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature
 ### Claude Code
 
 ```text
-/plugin marketplace add <owner>/feature-flow
+/plugin marketplace add Terminaft/skill-feature-flow
 /plugin install feature-flow@feature-flow
 ```
 
