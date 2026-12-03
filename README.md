@@ -1,0 +1,63 @@
+# feature-flow
+
+Скилл для Codex и Claude Code: каждая фича делается в отдельном worktree Orca и после реализации сама вливается в `main`.
+
+## Как работает
+
+1. `start <name>: <задача>` создаёт в Orca дочерний worktree на ветке `feature/<name>` и реализует задачу.
+2. После проверок фича вливается в локальный `main` (`merge --no-ff`), worktree и ветка удаляются.
+3. Затем скилл предлагает публикацию на выбор: push и деплой, только push (если push сам не деплоит) или оставить локально.
+4. Мелкие исправления влитой фичи идут прямо в `main` коммитом `fix:`. Новая функциональность и крупные изменения — снова через `feature/<name>`.
+
+Режимы:
+
+| Команда | Что делает |
+| --- | --- |
+| `start <name>: <задача>` | Реализация, локальный мерж, очистка, предложение публикации |
+| `start <name>` | Только создаёт worktree; после реализации закрывается так же |
+| `finish [name]` | Локальный мерж, если ещё не сделан, затем push, деплой и удаление удалённой ветки |
+| `run <name>: <задача>` | Всё сразу, включая push и деплой |
+
+«Оставь на ревью» сохраняет worktree без мержа, «без пуша» отменяет публикацию в любом режиме. Подробности — в [SKILL.md](skills/feature-flow/SKILL.md).
+
+## Требования
+
+- Orca: скилл создаёт и удаляет worktree через её CLI.
+- Скилл `orca-cli` в том же агенте: из него берётся команда Orca.
+- Основная папка репозитория на ветке `main`.
+
+## Установка
+
+### Codex
+
+```sh
+git clone <url-репозитория> ~/Projects/Skills/feature-flow
+ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature-flow
+```
+
+Вызов: `$feature-flow start <name>: <задача>`.
+
+### Claude Code
+
+```text
+/plugin marketplace add <owner>/feature-flow
+/plugin install feature-flow@feature-flow
+```
+
+Скилл подхватывается по описанию задачи или вызывается как `/feature-flow:feature-flow`.
+
+## Обновление
+
+- Codex: `git -C ~/Projects/Skills/feature-flow pull`. Симлинк сразу указывает на новую версию.
+- Claude Code: `/plugin marketplace update feature-flow`.
+
+## Структура
+
+```text
+skills/feature-flow/
+  SKILL.md              режимы, правила веток и коммитов, куда идут исправления
+  references/start.md   создание worktree
+  references/finish.md  локальное закрытие и публикация
+  agents/openai.yaml    карточка скилла для Codex
+.claude-plugin/         манифесты плагина и маркетплейса для Claude Code
+```

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Flow"
+  short_description: "Фича в Orca: worktree, автомерж в main и очистка, пуш по выбору"
+  default_prompt: "$feature-flow start <name>: <описание фичи>"

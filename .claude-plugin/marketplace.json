@@ -1,0 +1,14 @@
+{
+  "name": "feature-flow",
+  "owner": {
+    "name": "Terminaft"
+  },
+  "description": "Orca feature flow skill for Codex and Claude Code.",
+  "plugins": [
+    {
+      "name": "feature-flow",
+      "source": "./",
+      "description": "Orca feature flow: feature/<name> worktree, automatic merge into main with cleanup, push and deploy on the user's choice."
+    }
+  ]
+}
