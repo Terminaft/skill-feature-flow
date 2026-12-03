@@ -50,7 +50,8 @@ ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature
 ## Обновление
 
 - Codex: `git -C ~/Projects/Skills/feature-flow pull`. Симлинк сразу указывает на новую версию.
-- Claude Code: `/plugin marketplace update feature-flow`.
+- Claude Code: `/plugin marketplace update feature-flow`, затем `/plugin update feature-flow@feature-flow`. Claude Code кеширует плагин по версии, поэтому при каждом изменении скилла повышайте `version` в `.claude-plugin/plugin.json`.
+- Уже запущенные сессии Codex и Claude Code новую версию не видят: нужна новая сессия.
 
 ## Структура
 
