@@ -61,3 +61,7 @@ skills/feature-flow/
   agents/openai.yaml    карточка скилла для Codex
 .claude-plugin/         манифесты плагина и маркетплейса для Claude Code
 ```
+
+## Лицензия
+
+[MIT](LICENSE)
