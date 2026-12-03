@@ -1,11 +1,20 @@
 ---
 name: feature-flow
-description: Use when the user starts or finishes an Orca feature, requests a feature/<name> worktree in the sidebar, asks for a full feature implementation and rollout through main, or asks to fix an already merged feature.
+description: Use in repositories managed with Orca whenever the user asks to implement or change code, either a new feature or capability ("сделай", "добавь", "реализуй") or a point fix or adjustment ("поправь", "исправь баг"), and to start, finish, merge, or ship a feature or work in a feature/<name> worktree. Classifies the request first - a new feature or broad change gets a feature/<name> worktree that is merged into main and removed after verification; a point fix is committed directly on main without a branch.
 ---
 
 # Feature Flow
 
 Keep `main` in the primary repository folder and make each feature visible as an Orca child worktree. Once the feature is implemented and verified, merge it into local `main` and remove its worktree and branch automatically. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
+
+## Classify the request first
+
+Before any work, decide which kind of change the request is. Explicit `$feature-flow start`/`run` or a request for a branch always means a feature.
+
+- **New feature**: adds a capability or user-visible behaviour, touches several modules or a shared layer (common/core code, DI graph, navigation, build logic), changes an API, data contract, schema, or migration, updates dependencies, is a refactor, or carries risk that deserves separate review or rollback. It goes through a `feature/<name>` child worktree: follow the modes below.
+- **Point fix**: corrects or adjusts existing behaviour within one module or feature area (a bug, a wrong text, a layout glitch, a small tweak of a merged feature), adds no capability, changes no contract, schema, dependency, or build configuration, and is small enough to verify in one pass. It goes directly on `main`, with no branch, worktree, or checkpoint: follow "Point fix on main" below.
+
+Decide yourself and state the choice with its reason in one line; ask only when the scope is unknown. If a point fix turns out to need more than planned, stop before committing, say so, and move the work into a new feature worktree.
 
 ## Choose the mode
 
@@ -26,14 +35,12 @@ Natural-language requests can select the same modes. Automatic skill selection g
 - Name every branch this flow creates `feature/<name>`, where `<name>` is a short kebab-case name, for example `feature/report-export`. This applies to large corrections too. Never use `feat/`, `fix/`, or Orca's default `Username/<name>`.
 - Use `feat: {text}` for feature commits and `fix: {text}` for corrections, including merge commits. Describe the completed change in English by default, for example `feat: added report export`. If the project's applicable `AGENTS.md` specifies a commit-message language, use that language instead.
 
-## After the feature is closed
+## Point fix on main
 
-The merged feature has no branch or worktree any more. Choose where follow-up work goes:
-
-- **Directly on `main`** in the primary checkout, as a `fix:` commit, when the change corrects or adjusts the merged feature and stays local: one module or feature area, no new capability, no API, data-contract, schema, or migration change, no dependency or build-configuration change, and small enough to verify in one pass.
-- **A new child worktree** on a `feature/<name>` branch when the change adds a capability, touches several modules or a shared layer (common/core code, DI graph, navigation, build logic), changes a contract, schema, or migration, updates dependencies, is a refactor, carries risk that deserves separate review or rollback, or the user asks for a branch.
-
-Decide yourself and state the choice with its reason in one line; ask only when the change's scope is unknown. Work on `main` follows the same rules as a feature close: commit only this change, run the relevant checks, leave the commit local, and offer publication as described in finish.md.
+1. If the fix belongs to a feature whose worktree is still open, make it there and let that feature close as usual.
+2. Otherwise work in the primary checkout. It must be on `main`; if it is on another branch, stop and ask instead of switching. Preserve unrelated working files and stop if the fix would touch them.
+3. Make the change, run the relevant checks and the affected scenario, stage only this change, and commit it with `fix: {text}`. Leave the commit local.
+4. Report the commit SHA and checks, then offer publication exactly as in step 8 of [finish.md](references/finish.md); a chosen option continues with its Part B.
 
 ## Resume reliably
 
