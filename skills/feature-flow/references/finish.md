@@ -32,7 +32,7 @@ Part A runs automatically once the feature is implemented and verified. Part B r
 
 7. Verify local completion: primary is on `main` and contains the merge; the feature is absent from Git's worktree list, Orca's worktree list/sidebar, and local branches; the child checkout is gone. Native removal can acknowledge success before filesystem cleanup settles, so briefly recheck before reporting.
 
-8. Report the merge SHA, checks, and cleanup state. Then, unless `finish`/`run` already authorized publication or the user said “без пуша”, offer publication as a choice. Use the session's structured question tool when available, otherwise a short numbered list:
+8. Report the merge SHA, checks, and cleanup state. Then, unless `finish`/`run` already authorized publication or the user asked not to push, offer publication as a choice, worded in the user's language. Use the session's structured question tool when available, otherwise a short numbered list:
 
    1. Push `main` and follow the deployment (name the pipeline found in step 9 when known)
    2. Push `main` only

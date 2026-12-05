@@ -1,11 +1,17 @@
 ---
 name: feature-flow
-description: Use in repositories managed with Orca whenever the user asks to implement or change code, either a new feature or capability ("сделай", "добавь", "реализуй") or a point fix or adjustment ("поправь", "исправь баг"), and to start, finish, merge, or ship a feature or work in a feature/<name> worktree. Classifies the request first - a new feature or broad change gets a feature/<name> worktree that is merged into main and removed after verification; a point fix is committed directly on main without a branch.
+description: Use in repositories managed with Orca whenever the user asks, in any language, to implement or change code, either a new feature or capability or a point fix or adjustment, and to start, finish, merge, or ship a feature or work in a feature/<name> worktree. Classifies the request first - a new feature or broad change gets a feature/<name> worktree that is merged into main and removed after verification; a point fix is committed directly on main without a branch.
 ---
 
 # Feature Flow
 
 Keep `main` in the primary repository folder and make each feature visible as an Orca child worktree. Once the feature is implemented and verified, merge it into local `main` and remove its worktree and branch automatically. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
+
+## Language
+
+Talk to the user in the language they write in. Work it out from their messages in this conversation and switch when they switch. This covers everything the user reads: questions, publication options, status notes, the final report.
+
+Keep in English everything that is not addressed to the user: commands, file and branch names, checkpoint fields, and commit messages, which follow the commit rule below.
 
 ## Classify the request first
 
@@ -25,7 +31,7 @@ Decide yourself and state the choice with its reason in one line; ask only when 
 | `$feature-flow finish [name]` | Close locally if still open, then push, monitor deployment, delete the remote feature branch | This invocation authorizes that sequence for this feature |
 | `$feature-flow run <name>: <task>` | Start, implement, verify, close locally, push, deploy | This invocation authorizes the complete sequence |
 
-Natural-language requests can select the same modes. Automatic skill selection grants no publication permission. Explicit limits from the user win in every mode: “оставь на ревью” or “не мержи” keeps the child open after verification; “без пуша” stops after the local close even in `run`. Reuse existing authorization without asking again. Ask only for information or scope that cannot be established from the project and conversation.
+Natural-language requests can select the same modes. Automatic skill selection grants no publication permission. Explicit limits from the user win in every mode: a request to leave the feature for review or not to merge keeps the child open after verification; a request not to push stops after the local close even in `run`. Recognise these by meaning, in whatever language the user writes. Reuse existing authorization without asking again. Ask only for information or scope that cannot be established from the project and conversation.
 
 ## Execute
 

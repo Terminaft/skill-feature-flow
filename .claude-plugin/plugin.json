@@ -1,6 +1,6 @@
 {
   "name": "feature-flow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Orca feature flow: feature/<name> worktree, automatic merge into main with cleanup, push and deploy on the user's choice.",
   "author": {
     "name": "Terminaft"

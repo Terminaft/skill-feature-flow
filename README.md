@@ -1,33 +1,35 @@
 # feature-flow
 
-Скилл для Codex и Claude Code: каждая фича делается в отдельном worktree Orca и после реализации сама вливается в `main`.
+A skill for Codex and Claude Code: every feature is built in its own Orca worktree and merges into `main` by itself once it is implemented.
 
-## Как работает
+The agent talks to you in the language you write in. Commands, branch names, and commits stay in English.
 
-1. `start <name>: <задача>` создаёт в Orca дочерний worktree на ветке `feature/<name>` и реализует задачу.
-2. После проверок фича вливается в локальный `main` (`merge --no-ff`), worktree и ветка удаляются.
-3. Затем скилл предлагает публикацию на выбор: push и деплой, только push (если push сам не деплоит) или оставить локально.
+## How it works
 
-Скилл срабатывает и без явного вызова. Сначала он определяет тип запроса: новая фича (новая функциональность, несколько модулей, контракты, зависимости, рефакторинг) идёт через `feature/<name>`, точечная правка (баг, текст, небольшая доработка в одном модуле) — сразу в `main` коммитом `fix:`, без ветки и worktree. После правки push тоже предлагается на выбор.
+1. `start <name>: <task>` creates an Orca child worktree on the `feature/<name>` branch and implements the task.
+2. After the checks the feature is merged into local `main` (`merge --no-ff`), and the worktree and the branch are removed.
+3. The skill then offers publication as a choice: push and deploy, push only (when a push does not deploy by itself), or keep it local.
 
-Режимы:
+The skill also works without an explicit call. It first decides what kind of request it is: a new feature (new functionality, several modules, contracts, dependencies, a refactor) goes through `feature/<name>`; a point fix (a bug, a text, a small adjustment in one module) goes straight to `main` as a `fix:` commit, with no branch or worktree. After a fix, a push is offered as a choice too.
 
-| Команда | Что делает |
+Modes:
+
+| Command | What it does |
 | --- | --- |
-| `start <name>: <задача>` | Реализация, локальный мерж, очистка, предложение публикации |
-| `start <name>` | Только создаёт worktree; после реализации закрывается так же |
-| `finish [name]` | Локальный мерж, если ещё не сделан, затем push, деплой и удаление удалённой ветки |
-| `run <name>: <задача>` | Всё сразу, включая push и деплой |
+| `start <name>: <task>` | Implementation, local merge, cleanup, publication offer |
+| `start <name>` | Only creates the worktree; it is closed the same way after the work is done |
+| `finish [name]` | Local merge if not done yet, then push, deployment, and removal of the remote branch |
+| `run <name>: <task>` | Everything at once, including push and deployment |
 
-«Оставь на ревью» сохраняет worktree без мержа, «без пуша» отменяет публикацию в любом режиме. Подробности — в [SKILL.md](skills/feature-flow/SKILL.md).
+Asking to leave the feature for review keeps the worktree without a merge; asking not to push cancels publication in any mode. Details are in [SKILL.md](skills/feature-flow/SKILL.md).
 
-## Требования
+## Requirements
 
-- Orca: скилл создаёт и удаляет worktree через её CLI.
-- Скилл `orca-cli` (Orca ставит его в `~/.agents/skills`, Codex его видит). Если его нет, например в Claude Code, скилл читает `orca --help` сам.
-- Основная папка репозитория на ветке `main`.
+- Orca: the skill creates and removes worktrees through its CLI.
+- The `orca-cli` skill (Orca installs it into `~/.agents/skills`, where Codex sees it). Without it, for example in Claude Code, the skill reads `orca --help` itself.
+- The primary repository folder on the `main` branch.
 
-## Установка
+## Installation
 
 ### Codex
 
@@ -36,7 +38,7 @@ git clone https://github.com/Terminaft/skill-feature-flow.git ~/Projects/Skills/
 ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature-flow
 ```
 
-Вызов: `$feature-flow start <name>: <задача>`.
+Call: `$feature-flow start <name>: <task>`.
 
 ### Claude Code
 
@@ -45,25 +47,25 @@ ln -s ~/Projects/Skills/feature-flow/skills/feature-flow ~/.codex/skills/feature
 /plugin install feature-flow@feature-flow
 ```
 
-Скилл подхватывается по описанию задачи или вызывается как `/feature-flow:feature-flow`.
+The skill is picked up from the task description or called as `/feature-flow:feature-flow`.
 
-## Обновление
+## Updating
 
-- Codex: `git -C ~/Projects/Skills/feature-flow pull`. Симлинк сразу указывает на новую версию.
-- Claude Code: `/plugin marketplace update feature-flow`, затем `/plugin update feature-flow@feature-flow`. Claude Code кеширует плагин по версии, поэтому при каждом изменении скилла повышайте `version` в `.claude-plugin/plugin.json`.
-- Уже запущенные сессии Codex и Claude Code новую версию не видят: нужна новая сессия.
+- Codex: `git -C ~/Projects/Skills/feature-flow pull`. The symlink points at the new version at once.
+- Claude Code: `/plugin marketplace update feature-flow`, then `/plugin update feature-flow@feature-flow`. Claude Code caches a plugin by version, so raise `version` in `.claude-plugin/plugin.json` with every change to the skill.
+- Codex and Claude Code sessions that are already running do not see the new version: start a new one.
 
-## Структура
+## Layout
 
 ```text
 skills/feature-flow/
-  SKILL.md              режимы, правила веток и коммитов, куда идут исправления
-  references/start.md   создание worktree
-  references/finish.md  локальное закрытие и публикация
-  agents/openai.yaml    карточка скилла для Codex
-.claude-plugin/         манифесты плагина и маркетплейса для Claude Code
+  SKILL.md              modes, branch and commit rules, where fixes go
+  references/start.md   creating the worktree
+  references/finish.md  local close and publication
+  agents/openai.yaml    the skill card for Codex
+.claude-plugin/         plugin and marketplace manifests for Claude Code
 ```
 
-## Лицензия
+## License
 
 [MIT](LICENSE)
