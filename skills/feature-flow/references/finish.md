@@ -4,7 +4,7 @@ Part A runs automatically once the feature is implemented and verified. Part B r
 
 ## A. Close locally
 
-1. Match the feature to the checkpoint, actual Git branch, and full Orca child ID. From a child checkout use that child; from primary use the named feature or the single unambiguous feature for this task. Resolve ambiguity before merging or deleting anything. Recheck the latest instructions: if the user asked to keep the child for review, stop here.
+1. Match the feature to the checkpoint, actual Git branch, and child path from `git worktree list --porcelain`. When Orca is installed, also resolve the full Orca ID of a remaining child. From a child checkout use that child. From primary use the named feature or the single unambiguous feature for this task. Resolve ambiguity before merging or deleting anything. If the user asked to keep the child for review, stop here. On resumption, verify completed steps against Git. If the recorded merge is already in `main` and the child is gone, continue with branch cleanup and verification.
 
 2. Review the feature diff and run the project's relevant checks and affected user scenario in the child. Stage only this task's changes. Commit with `feat:` or `fix:` and describe the completed change using the commit-language rule in `SKILL.md`. Record the tested feature SHA. Preserve unrelated or unfinished work rather than sweeping it into the commit or removing it during cleanup.
 
@@ -20,17 +20,16 @@ Part A runs automatically once the feature is implemented and verified. Part B r
 
 5. Leave the working copy as the project requires before removing it: follow the project's `AGENTS.md` (for example, stop the child's build daemons) and remove only this task's expendable temporary artifacts.
 
-6. Remove the child and its local branch if this flow created the child. Confirm first that the feature tip is an ancestor of local `main` and the child has no uncommitted or untracked work. From the primary directory, use Orca's `--delete-branch` option:
+6. Remove both the child and its local branch when this flow created the child or the user authorized cleanup. Confirm first that the feature tip is an ancestor of local `main` and any remaining child has no uncommitted or untracked work. Run cleanup from the primary checkout.
 
-   ```text
-   ORCA worktree rm --worktree id:<childWorktreeId> --delete-branch --json
-   ```
+   - **With Orca installed.** Run `ORCA worktree rm --worktree id:<childWorktreeId> --delete-branch --json`. Use documented repository archive hooks when required. If Orca cannot remove the child, diagnose the error and preserve the worktree until Orca can remove it safely.
+   - **With Orca absent.** Run `git -C "<primaryPath>" worktree remove "<childPath>"` for the verified Git worktree.
 
-   Use documented repository archive hooks when required to release its resources. Do not force removal or bypass a failed archive hook; report what blocks it. If Orca removes the child but leaves the merged branch, delete it with `git -C <primaryPath> branch -d feature/<name>`. Never use `-D`. A child this flow did not create stays in place; report it instead.
+   Once the child is gone, check whether the local branch still exists. If it does, recheck that its current tip is in local `main` and run `git -C "<primaryPath>" branch -d "<featureBranch>"` using the exact branch name. Use safe removal without `--force` or `-D`. Leave other worktrees in place and report them.
 
    A child this flow created that ended with no commits and no changes (the task was cancelled) is removed the same way.
 
-7. Verify local completion: primary is on `main` and contains the merge; the feature is absent from Git's worktree list, Orca's worktree list/sidebar, and local branches; the child checkout is gone. Native removal can acknowledge success before filesystem cleanup settles, so briefly recheck before reporting.
+7. Verify that the primary checkout is on `main` and contains the merge. Confirm the child is absent from `git worktree list`, the directory is gone, and the local branch ref is absent. When Orca is installed, confirm the child is absent from its worktree list too. Briefly recheck if filesystem cleanup is still settling. If either deletion is incomplete, report the exact blocker and keep the checkpoint so `finish` can resume cleanup without repeating the merge.
 
 8. Report the merge SHA, checks, and cleanup state. Then, unless `finish`/`run` already authorized publication or the user asked not to push, offer publication as a choice, worded in the user's language. Use the session's structured question tool when available, otherwise a short numbered list:
 
@@ -38,7 +37,7 @@ Part A runs automatically once the feature is implemented and verified. Part B r
    2. Push `main` only
    3. Keep it local for now
 
-   Before offering, read the rollout configuration (step 9) to learn whether a push to `main` triggers deployment by itself. List every outgoing commit beyond this feature (step 10) in the offer, so the choice covers them. Omit option 1 when the project has no deployment path. Omit option 2 when a push to `main` deploys automatically, because there it cannot happen without a deployment; option 1 then states that the push deploys. Record the offer in the checkpoint as `offered`, then `published` or `declined`. A declined offer is not repeated for the same commits unless the user brings it up. The checkpoint stays until publication is resolved; delete it after a decline or a completed Part B.
+   Before offering, read the rollout configuration (step 9) to learn whether a push to `main` triggers deployment by itself. List every outgoing commit beyond this feature (step 10) in the offer, so the choice covers them. Omit option 1 when the project has no deployment path. Omit option 2 when a push to `main` deploys automatically, because there it cannot happen without a deployment; option 1 then states that the push deploys. Record the offer in the checkpoint as `offered`, then `published` or `declined`. A declined offer is not repeated for the same commits unless the user brings it up. Delete the checkpoint after a decline or a completed Part B once local cleanup is resolved.
 
 ## B. Publish (only with authorization)
 
@@ -62,4 +61,4 @@ Part A runs automatically once the feature is implemented and verified. Part B r
 
     This lease deletes only the named feature ref; it never rewrites `main`. If the remote feature contains unpublished work, preserve it and report the remaining cleanup.
 
-16. Report the published SHA, deployment result/link, checks, and remaining pending steps. Remove the checkpoint after full success.
+16. Report the published SHA, deployment result/link, checks, and remaining pending steps. Remove the checkpoint once publication and cleanup are both resolved.

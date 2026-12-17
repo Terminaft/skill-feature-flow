@@ -25,8 +25,8 @@ Asking to leave the feature for review keeps the worktree without a merge; askin
 
 ## Requirements
 
-- Orca: the skill creates and removes worktrees through its CLI.
-- The `orca-cli` skill (Orca installs it into `~/.agents/skills`, where Codex sees it). Without it, for example in Claude Code, the skill reads `orca --help` itself.
+- Orca creates and removes its worktrees through its CLI. When Orca is absent, the skill can close an existing feature worktree with Git.
+- The `orca-cli` skill supplies the command guide when available. Otherwise, Feature Flow reads `orca --help` if the executable is installed.
 - The primary repository folder on the `main` branch.
 
 ## Installation
