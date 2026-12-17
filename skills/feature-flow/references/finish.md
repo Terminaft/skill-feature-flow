@@ -20,13 +20,13 @@ Part A runs automatically once the feature is implemented and verified. Part B r
 
 5. Leave the working copy as the project requires before removing it: follow the project's `AGENTS.md` (for example, stop the child's build daemons) and remove only this task's expendable temporary artifacts.
 
-6. Remove the child if this flow created it. Confirm first that the feature tip is an ancestor of local `main` and the child has no uncommitted or untracked work. Remove it through Orca from the primary directory:
+6. Remove the child and its local branch if this flow created the child. Confirm first that the feature tip is an ancestor of local `main` and the child has no uncommitted or untracked work. From the primary directory, use Orca's `--delete-branch` option:
 
    ```text
-   ORCA worktree rm --worktree id:<childWorktreeId> --json
+   ORCA worktree rm --worktree id:<childWorktreeId> --delete-branch --json
    ```
 
-   Use documented repository archive hooks when required to release its resources. Do not force removal or bypass a failed archive hook; report what blocks it. Orca attempts safe local branch deletion as part of removal. If the merged branch remains, delete it with `git -C <primaryPath> branch -d feature/<name>`. Never use `-D`. A child this flow did not create stays in place; report it instead.
+   Use documented repository archive hooks when required to release its resources. Do not force removal or bypass a failed archive hook; report what blocks it. If Orca removes the child but leaves the merged branch, delete it with `git -C <primaryPath> branch -d feature/<name>`. Never use `-D`. A child this flow did not create stays in place; report it instead.
 
    A child this flow created that ended with no commits and no changes (the task was cancelled) is removed the same way.
 
