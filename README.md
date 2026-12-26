@@ -6,7 +6,7 @@ The agent talks to you in the language you write in. Commands, branch names, and
 
 ## How it works
 
-1. `start <name>: <task>` creates an Orca child worktree on the `feature/<name>` branch and implements the task.
+1. `start <name>: <task>` creates an Orca child worktree on the `feature/<name>` branch and implements the task. The worktree appears in the sidebar. Your current chat stays selected unless you ask to switch.
 2. After the checks the feature is merged into local `main` (`merge --no-ff`), and the worktree and the branch are removed.
 3. The skill then offers publication as a choice: push and deploy, push only (when a push does not deploy by itself), or keep it local.
 

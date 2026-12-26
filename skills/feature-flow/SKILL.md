@@ -5,7 +5,9 @@ description: Use in repositories managed with Orca whenever the user asks, in an
 
 # Feature Flow
 
-Keep `main` in the primary repository folder and make each feature visible as an Orca child worktree. Once the feature is implemented and verified, merge it into local `main` and remove its worktree and branch automatically. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
+Keep `main` in the primary repository folder and create each feature as an Orca child worktree in the background. Once the feature is implemented and verified, merge it into local `main` and remove its worktree and branch automatically. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
+
+Preserve the user's current workspace, tab, and keyboard focus throughout the flow, even when they are typing in another project. Only switch views when the user explicitly asks. If a task needs an Orca agent or terminal, launch it without `--focus` and use its handle to check progress.
 
 ## Language
 
