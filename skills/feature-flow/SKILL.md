@@ -5,7 +5,7 @@ description: Use in repositories managed with Orca whenever the user asks, in an
 
 # Feature Flow
 
-Keep `main` in the primary repository folder and create each feature as an Orca child worktree in the background. Once the feature is implemented and verified, merge it into local `main` and remove its worktree and branch automatically. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
+Keep `main` in the primary repository folder and create each feature as an Orca child worktree in the background. After verification, queue the merge into local `main`. Remove the worktree and branch automatically once the merged result is verified. Publication (push and deployment) is offered afterwards and runs only on the user's choice, through the project's existing deployment process.
 
 Preserve the user's current workspace, tab, and keyboard focus throughout the flow, even when they are typing in another project. Only switch views when the user explicitly asks. If a task needs an Orca agent or terminal, launch it without `--focus` and use its handle to check progress.
 
@@ -37,6 +37,8 @@ Natural-language requests can select the same modes. Automatic skill selection g
 
 ## Execute
 
+- Use the [repository merge queue](references/queue.md) for every feature merge, primary fast-forward, point fix on `main` and push. Run the bundled `scripts/merge_queue.py` with Python 3.9+ on Linux or macOS. Never bypass it with a direct merge or push. Each repository serializes its own merges and integration checks. Keep implementation and child checks outside the queue.
+- Compare Git trees. Rerun tests after a merge only when the integrated tree differs from the verified content. A failed or interrupted merge blocks further merges and publication until recovery.
 - For `start` or the beginning of `run`, read [start.md](references/start.md).
 - When the implementation is verified, read [finish.md](references/finish.md). Its first part closes the feature locally; its second part publishes and runs only with publication authorization.
 - Use the `orca-cli` skill for the session's executable and current command guide when it is available. Without that skill, find the `orca` executable on `PATH` and read `orca --help` and `orca worktree --help` before the first command. New feature worktrees require Orca. If Orca is absent, report the missing dependency when a new child is needed. When closing an existing feature worktree without Orca, follow the Git cleanup steps in [finish.md](references/finish.md). Keep ownership in the current agent unless the user requests a handoff.
@@ -47,11 +49,11 @@ Natural-language requests can select the same modes. Automatic skill selection g
 
 1. If the fix belongs to a feature whose worktree is still open, make it there and let that feature close as usual.
 2. Otherwise work in the primary checkout. It must be on `main`; if it is on another branch, stop and ask instead of switching. Preserve unrelated working files and stop if the fix would touch them.
-3. Make the change, run the relevant checks and the affected scenario, stage only this change, and commit it with `fix: {text}`. Leave the commit local.
+3. Follow [queue.md](references/queue.md) to apply the fix, run the relevant checks and the affected scenario, stage only this change, and commit it with `fix: {text}`. Leave the commit local.
 4. Report the commit SHA and checks, then offer publication exactly as in step 8 of [finish.md](references/finish.md); a chosen option continues with its Part B.
 
 ## Resume reliably
 
-Keep one checkpoint at `<absolute-git-common-dir>/feature-flow/<name>.json`, outside tracked project files. Record the repository and full Orca worktree IDs when available, primary/child paths, branch, whether this flow created the child, mode, phase, initial main and remote SHAs, pre-existing unpublished main commits, last verified SHA, merge SHA, cleanup state, publication state (`not-offered`, `offered`, `declined`, `published`), published SHA, and deployment identity when known. Update after consequential steps. Saved state helps recovery; current Git/Orca/deployment state and the latest user instructions determine the next action.
+Keep one checkpoint at `<absolute-git-common-dir>/feature-flow/<name>.json`, outside tracked project files. Record the repository and full Orca worktree IDs when available, primary/child paths, branch, whether this flow created the child, mode, phase, initial main and remote SHAs, pre-existing unpublished main commits, tested feature SHA and tree, merge SHA and tree, integration check outcome and last verified SHA, cleanup state, publication state (`not-offered`, `offered`, `declined`, `published`), published SHA, and deployment identity when known. Update after consequential steps. Saved state helps recovery; current Git/Orca/deployment state and the latest user instructions determine the next action.
 
-Report the outcome, verification, merge SHA, cleanup state, and, when published, the published SHA and deployment result concisely.
+Report the outcome, verification (including any test reuse), merge SHA, cleanup state, and, when published, the published SHA and deployment result concisely.

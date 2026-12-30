@@ -7,7 +7,7 @@ The agent talks to you in the language you write in. Commands, branch names, and
 ## How it works
 
 1. `start <name>: <task>` creates an Orca child worktree on the `feature/<name>` branch and implements the task. The worktree appears in the sidebar. Your current chat stays selected unless you ask to switch.
-2. After the checks the feature is merged into local `main` (`merge --no-ff`), and the worktree and the branch are removed.
+2. After the checks the feature enters the repository's merge queue. It merges into local `main` with `--no-ff`. Once the result is verified, the worktree and branch are removed.
 3. The skill then offers publication as a choice: push and deploy, push only (when a push does not deploy by itself), or keep it local.
 
 The skill also works without an explicit call. It first decides what kind of request it is: a new feature (new functionality, several modules, contracts, dependencies, a refactor) goes through `feature/<name>`; a point fix (a bug, a text, a small adjustment in one module) goes straight to `main` as a `fix:` commit, with no branch or worktree. After a fix, a push is offered as a choice too.
@@ -23,11 +23,17 @@ Modes:
 
 Asking to leave the feature for review keeps the worktree without a merge; asking not to push cancels publication in any mode. Details are in [SKILL.md](skills/feature-flow/SKILL.md).
 
+## Parallel worktrees
+
+Each repository has a [FIFO merge queue](skills/feature-flow/references/queue.md) shared by its worktrees. Suppose A and B started from the same commit and passed their tests separately. When A merges first, its Git tree is unchanged, so the queue skips repeat tests. When B merges, the new A+B tree runs the relevant checks before another merge can start. If the result matches the tested feature or the previously verified main tree, the queue reuses that verification.
+
+A conflict, failed integration check or interrupted merge pauses later merges and pushes until the owner resolves it and runs `resume`. The queue coordinates callers of this skill in one local repository. Other clones, direct Git commands and remote writers are outside its scope.
+
 ## Requirements
 
 - Orca creates and removes its worktrees through its CLI. When Orca is absent, the skill can close an existing feature worktree with Git.
 - The `orca-cli` skill supplies the command guide when available. Otherwise, Feature Flow reads `orca --help` if the executable is installed.
-- The primary repository folder on the `main` branch.
+- A clean primary checkout on `main`, Git 2.35+ and Python 3.9+ with `fcntl` (Linux or macOS).
 
 ## Installation
 
@@ -62,9 +68,15 @@ skills/feature-flow/
   SKILL.md              modes, branch and commit rules, where fixes go
   references/start.md   creating the worktree
   references/finish.md  local close and publication
+  references/queue.md   merge, recovery and publication commands
+  scripts/merge_queue.py  shared queue and tree checks
   agents/openai.yaml    the skill card for Codex
 .claude-plugin/         plugin and marketplace manifests for Claude Code
 ```
+
+## Tests
+
+Run `python3 -B -m unittest discover -s tests -v` from the repository root. Tests use disposable repositories.
 
 ## License
 
